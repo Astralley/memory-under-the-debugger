@@ -6,8 +6,6 @@ GDB was selected as the primary debugging tool for two reasons: previous exposur
 
 This investigation also explores the relationship between memory management and cybersecurity. Improper memory handling can introduce programming errors that may lead to unexpected behavior, crashes, or security vulnerabilities. Understanding how memory is allocated, accessed, modified, and released is therefore essential when analyzing the security of software.
 
-
-
 ## Investigation Approach
 
 Reading source code allows us to understand the logic written by the programmer, but it does not necessarily reveal the complete runtime behavior of the program.
@@ -52,28 +50,30 @@ This experiment demonstrated that a pointer variable and the memory it reference
 
 ## Experiment 02: Pointer Aliasing and Memory Deallocation
 
-Two pointer variables were used to reference the same dynamically allocated memory block:
+This section explores pointer aliasing and the consequences of releasing dynamically allocated memory while other pointers still retain references to it.
+
+The following code modification was used to reason about the behavior of two pointers referencing the same memory block:
 
 ```c
 int *datos = malloc(4 * sizeof(int));
 int *copia = datos;
 ```
 
-Both pointers stored the same memory address, although they were independent pointer variables.
+Both pointer variables store the same memory address, although they are independent variables.
 
-When modifying the allocated memory through `datos`, the changes were also visible through `copia`, since both pointers referenced the same memory block.
+Modifying the allocated memory through either pointer affects the same underlying memory block.
 
-The following operations were then performed:
+The following operations illustrate the memory deallocation scenario:
 
 ```c
 free(datos);
 datos = NULL;
 ```
 
-The allocated memory was released, and `datos` was explicitly assigned `NULL`.
+The `free()` call releases the allocated memory. Assigning `NULL` to `datos` changes only that pointer variable; it does not modify `copia`.
 
-However, assigning `NULL` to `datos` did not modify `copia`. The latter retained the previous address and became a dangling pointer.
+As a result, `copia` retains the previous address and becomes a dangling pointer.
 
-This demonstrates that releasing dynamically allocated memory does not automatically invalidate other pointers referencing the same block.
+**Important distinction:** This section documents a conceptual analysis based on the original memory investigation. The modified aliasing scenario was not independently verified through a separate GDB execution.
 
-**Security relevance:** Retaining and subsequently using pointers to deallocated memory can introduce Use-After-Free vulnerabilities, potentially leading to memory corruption or other security consequences.
+**Security relevance:** Using a dangling pointer to access memory after its lifetime has ended can result in a Use-After-Free vulnerability, potentially causing memory corruption or other security consequences.
