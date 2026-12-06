@@ -74,6 +74,51 @@ The `free()` call releases the allocated memory. Assigning `NULL` to `datos` cha
 
 As a result, `copia` retains the previous address and becomes a dangling pointer.
 
+
+## GDB Investigation: Pointer Address Inspection
+
+The investigation began by entering the `crear_datos()` function using the `step` command. The `next` command was then used to advance through the function without entering additional function calls.
+
+After dynamically allocating memory and initializing the first element, three GDB expressions were used to examine the pointer variable `datos` from different perspectives.
+
+**1. Pointer value**
+
+```gdb
+(gdb) print datos
+$1 = (int *) 0x555555559010
+```
+
+This output shows the address stored in the pointer variable `datos`. It represents the beginning of the dynamically allocated memory block.
+
+**2. Pointer variable address**
+
+```gdb
+(gdb) print &datos
+$2 = (int **) 0x7fffffffdc30
+```
+
+The `&` operator retrieves the address of the pointer variable itself.
+
+This demonstrates that the pointer variable and the allocated memory block occupy different memory locations.
+
+**3. Dereferencing the pointer**
+
+```gdb
+(gdb) print *datos
+$3 = 10
+```
+
+The `*` operator dereferences the pointer, allowing access to the value stored at the memory address it references.
+
+In this execution, the first element contained `10`, as previously initialized by the function.
+
+**Observation:**
+
+This investigation demonstrated the distinction between a pointer's stored address, the address of the pointer variable itself, and the value accessed through dereferencing.
+
+
 **Important distinction:** This section documents a conceptual analysis based on the original memory investigation. The modified aliasing scenario was not independently verified through a separate GDB execution.
 
 **Security relevance:** Using a dangling pointer to access memory after its lifetime has ended can result in a Use-After-Free vulnerability, potentially causing memory corruption or other security consequences.
+
+![Pointer Address Inspection](../screenshots/01-pointer-address.png)
