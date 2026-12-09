@@ -42,17 +42,19 @@ gdb ./memory_lab
 ## Project Structure
 
 ```text
-memory-under-the-debugger/
-├── README.md
-├── .gitignore
-├── src/
-│   └── memory_lab.c
+## Project Structure
+.
 ├── investigations/
 │   └── 01-memory-lifecycle.md
-└── screenshots/
-    ├── 01-pointer-address.png
-    ├── 02-stack-frames.png
-    └── 03-memory-inspection.png
+├── screenshots/
+│   ├── 01-pointer-address.png
+│   ├── 02-stack-frames.png
+│   └── 03-memory-inspection.png
+├── src/
+│   └── memory_lab.c
+├── .gitignore
+└── README.md
+
 ```
 
 ## Investigations
