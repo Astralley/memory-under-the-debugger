@@ -122,3 +122,56 @@ This investigation demonstrated the distinction between a pointer's stored addre
 **Security relevance:** Using a dangling pointer to access memory after its lifetime has ended can result in a Use-After-Free vulnerability, potentially causing memory corruption or other security consequences.
 
 ![Pointer Address Inspection](../screenshots/01-pointer-address.png)
+
+## GDB Investigation: Stack Frame Inspection
+
+The investigation began by setting a breakpoint at the entry point of the `crear_datos()` function.
+
+After starting the program, GDB stopped execution when `crear_datos()` was reached. The `backtrace` command was then used to inspect the active function call stack.
+
+**1. Inspecting the call stack**
+
+```gdb
+(gdb) backtrace
+#0  crear_datos (cantidad=4) at archivo.c:5
+#1  main () at archivo.c:38
+```
+
+The output shows two active stack frames:
+
+- `crear_datos()` is the currently executing function.
+- `main()` is the function that called `crear_datos()`.
+
+Although execution is currently inside `crear_datos()`, `main()` remains active because it is waiting for the called function to return.
+
+**2. Observing function termination**
+
+The `finish` command was used to continue execution until `crear_datos()` returned.
+
+```gdb
+(gdb) finish
+Value returned is $1 = (int *) 0x555555559010
+```
+
+GDB displayed the pointer returned by the function, representing the address of the dynamically allocated memory block.
+
+**3. Inspecting the call stack after returning**
+
+The `backtrace` command was executed again:
+
+```gdb
+(gdb) backtrace
+#0  main () at archivo.c:38
+```
+
+This time, `crear_datos()` no longer appeared in the call stack.
+
+Its stack frame was no longer active because the function had finished executing and returned control to `main()`.
+
+**Observation:**
+
+This investigation demonstrated how function calls are represented in the active call stack and how stack frames change as functions begin and finish their execution.
+
+It also showed that a calling function remains active while waiting for the called function to return.
+
+![Stack Frame Inspection](../screenshots/02-stack-frames.png)
