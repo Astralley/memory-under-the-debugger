@@ -175,3 +175,80 @@ This investigation demonstrated how function calls are represented in the active
 It also showed that a calling function remains active while waiting for the called function to return.
 
 ![Stack Frame Inspection](../screenshots/02-stack-frames.png)
+
+## GDB Investigation: Memory Inspection
+
+The purpose of this investigation was to examine the same dynamically allocated memory region using different GDB formats and unit sizes.
+
+The pointer `valores` was used as the starting address for each memory inspection command.
+
+**1. Inspecting integer values in hexadecimal**
+
+```gdb
+(gdb) x/4xw valores
+0x555555559010: 0x0000000a  0x00000014  0x0000001e  0x00000028
+```
+
+This command examines four units of four bytes each, displaying their contents in hexadecimal.
+
+Since each integer occupies four bytes in this environment, the output represents the four initialized integers: 10, 20, 30, and 40.
+
+**2. Comparing signed and unsigned decimal representations**
+
+```gdb
+(gdb) x/4dw valores
+0x555555559010: 10  20  30  40
+
+(gdb) x/4uw valores
+0x555555559010: 10  20  30  40
+```
+
+These commands examine the same four units but display their contents in decimal format.
+
+The `d` format represents values as signed decimal integers, while `u` represents them as unsigned decimal integers.
+
+In this particular execution, both formats displayed the same values.
+
+**3. Inspecting memory byte by byte**
+
+```gdb
+(gdb) x/16xb valores
+0x555555559010: 0x0a  0x00  0x00  0x00  0x14  0x00  0x00  0x00
+0x555555559018: 0x1e  0x00  0x00  0x00  0x28  0x00  0x00  0x00
+```
+
+This command examines sixteen individual bytes and displays each one in hexadecimal.
+
+The output reveals how the four integers are represented in memory, with each integer occupying four consecutive bytes.
+
+The byte ordering observed in this environment follows the little-endian format, where the least significant byte is stored at the lowest memory address.
+
+**4. Changing the inspection unit size**
+
+The following command examines four units of two bytes each:
+
+```gdb
+(gdb) x/4xh valores
+0x555555559010: 0x000a  0x0000  0x0014  0x0000
+```
+
+Unlike the previous inspection, the output no longer displays complete four-byte integers. Instead, each integer is divided into two-byte units.
+
+Finally, the following command examines two units of eight bytes each:
+
+```gdb
+(gdb) x/2xg valores
+0x555555559010: 0x000000140000000a  0x000000280000001e
+```
+
+Each unit now contains eight bytes, grouping the contents of two consecutive integers together.
+
+**Observation:**
+
+This investigation demonstrated that the same memory region can be examined using different formats and unit sizes without modifying its contents.
+
+By changing the inspection parameters, it became possible to observe the representation of integer values, examine individual bytes, and understand how multiple bytes are grouped into larger units.
+
+This provided a clearer understanding of how dynamically allocated data is represented and organized in memory.
+
+![Memory Inspection](../screenshots/03-memory-inspection.png)
